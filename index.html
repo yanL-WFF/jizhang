@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffd6e8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="接单记账" />
+  <title>王粉粉接单记账</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/bunny.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+:root{
+  --pink:#ff9bb3; --pink-soft:#ffe6ef; --pink-deep:#ff7aa0;
+  --mint:#7fd1c4; --lav:#b79cff; --gold:#ffd166;
+  --ink:#5b4a52; --ink-soft:#9a8a92; --line:#ffe0ea;
+  --card:#ffffff; --bg:#fff5f9;
+  --shadow:0 10px 30px rgba(255,155,179,.18);
+  --radius:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",
+    "Microsoft YaHei",sans-serif;
+  background:linear-gradient(170deg,#fff5f9 0%,#fdeef6 40%,#f3f0ff 100%);
+  background-attachment:fixed;
+  color:var(--ink);
+  min-height:100vh;
+}
+.app{max-width:560px;margin:0 auto;padding:16px 16px 40px;}
+
+/* 顶部栏 */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 14px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-logo{width:38px;height:38px;border-radius:12px;box-shadow:var(--shadow);flex:0 0 auto;}
+.brand h1{font-size:19px;margin:0;font-weight:800;letter-spacing:.5px;}
+.topbar-actions{display:flex;align-items:center;gap:10px;}
+.icon-btn{background:var(--card);border:1px solid var(--line);width:38px;height:38px;
+  border-radius:12px;font-size:18px;color:var(--ink);cursor:pointer;box-shadow:var(--shadow);}
+.sync-dot{width:10px;height:10px;border-radius:50%;background:#cbd5e1;transition:.3s;}
+.sync-dot.on{background:var(--mint);box-shadow:0 0 0 4px rgba(127,209,196,.25);}
+.sync-dot.off{background:#ffb4b4;}
+
+/* 卡片 */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:18px;margin-bottom:16px;border:1px solid rgba(255,224,234,.6);}
+
+/* Hero */
+.hero{text-align:center;background:linear-gradient(160deg,#fff 0%,var(--pink-soft) 100%);}
+.hero-date{font-size:13px;color:var(--ink-soft);margin-bottom:12px;font-weight:600;}
+.hero-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+  border:none;cursor:pointer;padding:18px;border-radius:18px;font-size:17px;font-weight:800;
+  color:#fff;background:linear-gradient(135deg,var(--pink),var(--pink-deep));
+  box-shadow:0 12px 24px rgba(255,122,160,.35);transition:transform .12s;}
+.hero-btn:active{transform:scale(.97);}
+.hero-btn-emoji{font-size:24px;}
+.hero-btn-plus{margin-left:6px;font-size:22px;background:rgba(255,255,255,.25);
+  width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.hero-tip{font-size:12px;color:var(--ink-soft);margin:12px 0 0;}
+
+/* 统计 */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.stat{padding:14px 10px;text-align:center;margin-bottom:0;}
+.stat-label{font-size:12px;color:var(--ink-soft);margin-bottom:6px;}
+.stat-value{font-size:20px;font-weight:800;color:var(--pink-deep);}
+.stat-value.warn{color:#f0a23b;}
+
+/* 区块标题 */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.section-head h2{font-size:16px;margin:0;}
+.month-filter{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);}
+.month-filter select{border:1px solid var(--line);border-radius:10px;padding:6px 8px;
+  font-size:13px;color:var(--ink);background:#fff;}
+
+/* 表格 */
+.table-wrap{overflow-x:auto;}
+.rec-table{width:100%;border-collapse:collapse;font-size:14px;}
+.rec-table th{text-align:left;color:var(--ink-soft);font-weight:600;font-size:12px;
+  padding:8px 8px;border-bottom:2px solid var(--line);}
+.rec-table td{padding:11px 8px;border-bottom:1px solid #fff0f5;vertical-align:middle;}
+.rec-table tr.empty td{text-align:center;color:var(--ink-soft);padding:26px;}
+.type-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;
+  font-weight:700;color:#fff;white-space:nowrap;}
+.price-cell{font-weight:800;color:var(--pink-deep);white-space:nowrap;}
+.settle-badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;}
+.rec-table th,.rec-table td{white-space:nowrap;}
+.rec-table td:first-child{min-width:72px;}
+.rec-table td:nth-child(2){min-width:72px;}
+.rec-table td:nth-child(3){min-width:56px;}
+.rec-table td:nth-child(4){min-width:58px;}
+.rec-table td:nth-child(5){min-width:54px;}
+.settle-yes{background:rgba(127,209,196,.2);color:#2f9c8b;}
+.settle-no{background:rgba(240,162,59,.18);color:#c9821f;}
+.detail-btn{background:var(--pink-soft);border:1px solid var(--line);color:var(--pink-deep);
+  border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;}
+
+/* 汇总 */
+.summary-list{display:flex;flex-direction:column;gap:10px;}
+.summary-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;
+  background:linear-gradient(135deg,#fff,#fff7fb);border:1px solid var(--line);border-radius:16px;}
+.summary-row .m{font-weight:800;font-size:15px;}
+.summary-row .nums{text-align:right;font-size:13px;color:var(--ink-soft);}
+.summary-row .nums b{color:var(--pink-deep);font-size:16px;}
+.summary-empty,.summary .summary-empty{color:var(--ink-soft);text-align:center;padding:10px;font-size:13px;}
+
+/* 弹窗 */
+.modal-mask{position:fixed;inset:0;background:rgba(91,74,82,.38);backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0;}
+.modal-mask[hidden]{display:none;}
+.modal{background:#fff;width:100%;max-width:560px;border-radius:26px 26px 0 0;
+  padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;
+  animation:slideUp .25s ease;}
+@keyframes slideUp{from{transform:translateY(40px);opacity:.6;}to{transform:none;opacity:1;}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.modal-head h3{margin:0;font-size:18px;}
+.modal-body{display:flex;flex-direction:column;gap:14px;}
+.modal-body label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-soft);font-weight:600;}
+.modal-body input[type=text],.modal-body input[type=date],.modal-body input[type=number],
+.modal-body input[type=password],.modal-body select{border:1.5px solid var(--line);border-radius:14px;padding:12px;font-size:15px;
+  color:var(--ink);background:#fffdfe;outline:none;font-family:inherit;width:100%;}
+.modal-body input:focus,.modal-body select:focus{border-color:var(--pink);}
+.modal-body .check{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-weight:700;font-size:15px;}
+.modal-foot{display:flex;gap:10px;margin-top:6px;}
+.btn{flex:1;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;}
+.btn.primary{background:linear-gradient(135deg,var(--pink),var(--pink-deep));color:#fff;
+  box-shadow:0 8px 18px rgba(255,122,160,.3);}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);}
+.btn.danger{background:#fff;color:#e35d7a;border:1.5px solid #ffd0db;}
+.btn.block{width:100%;}
+
+/* 详情 */
+.detail .d-row{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid #fff0f5;font-size:14px;}
+.detail .d-row .k{color:var(--ink-soft);}
+.detail .d-row .v{font-weight:700;text-align:right;max-width:62%;}
+
+/* 设置 */
+.sub{margin:18px 0 8px;font-size:14px;}
+.type-list{display:flex;flex-direction:column;gap:8px;}
+.type-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;}
+.type-item .dot{width:16px;height:16px;border-radius:50%;}
+.type-item .nm{flex:1;font-weight:700;font-size:14px;}
+.type-item button{background:none;border:none;color:var(--ink-soft);cursor:pointer;font-size:13px;}
+.type-add{display:flex;gap:8px;margin-top:12px;}
+.type-add input[type=text]{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:14px;}
+.type-add input[type=color]{width:42px;height:42px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:3px;}
+.hint{font-size:12px;color:var(--ink-soft);margin:12px 0 0;}
+
+/* 时长输入 */
+.duration-row{display:flex;gap:10px;align-items:center;}
+.duration-row input{flex:1;}
+.duration-row select{width:90px;flex:0 0 auto;}
+
+/* 结账开关 */
+.toggle-check{display:flex !important;flex-direction:row !important;align-items:center;gap:10px;cursor:pointer;}
+.toggle-switch{position:relative;width:46px;height:26px;background:#e2e8f0;border-radius:999px;transition:.2s;flex:0 0 auto;}
+.toggle-switch.on{background:var(--mint);}
+.toggle-knob{position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.15);transition:.2s;}
+.toggle-switch.on .toggle-knob{transform:translateX(20px);}
+.toggle-label{font-weight:700;color:var(--ink);}
+.toggle-text{font-size:13px;color:var(--ink-soft);margin-left:auto;}
+.toggle-text.on{color:#2f9c8b;font-weight:700;}
+
+/* 同步 */
+.sync-dot.syncing{background:var(--gold);box-shadow:0 0 0 4px rgba(255,209,102,.25);animation:pulse 1s infinite;}
+.sync-dot.ok{background:var(--mint);box-shadow:0 0 0 4px rgba(127,209,196,.25);}
+.sync-dot.error{background:#ff6b6b;box-shadow:0 0 0 4px rgba(255,107,107,.25);}
+.sync-dot.off{background:#cbd5e1;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.sync-actions{display:flex;gap:8px;margin-top:12px;}
+.sync-actions .btn{flex:1;padding:11px;font-size:13px;}
+.sync-status{margin-top:10px;font-size:12px;font-weight:700;padding:8px 12px;border-radius:12px;background:#fff;color:var(--ink-soft);border:1px solid var(--line);}
+.sync-status.ok{color:#2f9e7d;background:#eafaf5;border-color:#cdeee4;}
+.sync-status.error{color:#e35d7a;background:#fff0f4;border-color:#ffd0db;}
+.sync-status.syncing{color:#b07d00;background:#fff8e6;border-color:#ffe9b0;}
+.sync-status.off{color:var(--ink-soft);}
+
+.foot{text-align:center;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+
+/* 下载文件 */
+.dl-tip{font-size:13px;color:var(--ink-soft);margin:4px 0 10px;}
+.dl-list{list-style:none;display:flex;flex-direction:column;gap:8px;padding:0;margin:0;}
+.dl-list a{display:block;background:var(--bg);border:1px solid #ffe0ec;border-radius:12px;
+  padding:11px 14px;color:var(--ink);text-decoration:none;font-size:14px;transition:.15s;}
+.dl-list a:hover{background:#ffeaf3;transform:translateY(-1px);}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:var(--ink);
+  color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;z-index:99;box-shadow:var(--shadow);
+  animation:fade .2s;}
+.toast[hidden]{display:none;}
+@keyframes fade{from{opacity:0;transform:translate(-50%,8px);}to{opacity:1;transform:translateX(-50%);}}
+
+@media(min-width:600px){
+  .modal-mask{align-items:center;}
+  .modal{border-radius:26px;}
+}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-label="logo">
+          <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6ef"/><stop offset="1" stop-color="#ffd6e8"/></linearGradient></defs>
+          <rect x="0" y="0" width="512" height="512" rx="118" fill="url(#bg)"/>
+          <g stroke="#ffb6c8" stroke-width="6">
+            <ellipse cx="196" cy="150" rx="40" ry="98" fill="#fffafd" transform="rotate(-12 196 150)"/>
+            <ellipse cx="316" cy="150" rx="40" ry="98" fill="#fffafd" transform="rotate(12 316 150)"/>
+          </g>
+          <ellipse cx="196" cy="150" rx="20" ry="70" fill="#ffc2d6" transform="rotate(-12 196 150)"/>
+          <ellipse cx="316" cy="150" rx="20" ry="70" fill="#ffc2d6" transform="rotate(12 316 150)"/>
+          <circle cx="256" cy="306" r="122" fill="#fffafd" stroke="#ffb6c8" stroke-width="6"/>
+          <ellipse cx="196" cy="338" rx="26" ry="16" fill="#ffb6c8" opacity="0.75"/>
+          <ellipse cx="316" cy="338" rx="26" ry="16" fill="#ffb6c8" opacity="0.75"/>
+          <circle cx="214" cy="300" r="17" fill="#5b4a52"/>
+          <circle cx="298" cy="300" r="17" fill="#5b4a52"/>
+          <circle cx="220" cy="294" r="6" fill="#ffffff"/>
+          <circle cx="304" cy="294" r="6" fill="#ffffff"/>
+          <path d="M256 322 l-13 12 h26 z" fill="#ff8fab"/>
+          <path d="M256 334 q-12 16 -26 6 M256 334 q12 16 26 6" stroke="#ff8fab" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <g transform="translate(372 392)">
+            <circle r="40" fill="#ffd166" stroke="#f4b942" stroke-width="5"/>
+            <text x="0" y="14" font-size="44" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle" fill="#b9892b">¥</text>
+          </g>
+        </svg>
+        <h1 id="appTitle">王粉粉接单记账</h1>
+      </div>
+      <div class="topbar-actions">
+        <span id="syncDot" class="sync-dot" title="实时同步状态"></span>
+        <button id="openSettings" class="icon-btn" aria-label="设置">⚙</button>
+      </div>
+    </header>
+
+    <!-- 每日单子 主卡片 -->
+    <section class="hero card">
+      <div class="hero-date" id="heroDate">今天</div>
+      <button id="openAdd" class="hero-btn">
+        <span class="hero-btn-emoji">🐰</span>
+        <span>记一笔每日单子</span>
+        <span class="hero-btn-plus">＋</span>
+      </button>
+      <p class="hero-tip">今天有没有努力赚钱？快来记录吧！</p>
+    </section>
+
+    <!-- 统计卡片 -->
+    <section class="stats">
+      <div class="stat card">
+        <div class="stat-label">总收入</div>
+        <div class="stat-value" id="statTotal">¥0</div>
+      </div>
+      <div class="stat card">
+        <div class="stat-label">待结账</div>
+        <div class="stat-value warn" id="statUnsettled">¥0</div>
+      </div>
+      <div class="stat card">
+        <div class="stat-label">总单量</div>
+        <div class="stat-value" id="statCount">0</div>
+      </div>
+    </section>
+
+    <!-- 账单列表 -->
+    <section class="records card">
+      <div class="section-head">
+        <h2>记账明细</h2>
+        <div class="month-filter">
+          <label for="monthSel">月份</label>
+          <select id="monthSel">
+            <option value="">全部</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="rec-table">
+          <thead>
+            <tr><th>时间</th><th>类型</th><th>价格</th><th>结账</th><th>详情</th></tr>
+          </thead>
+          <tbody id="recBody">
+            <tr class="empty"><td colspan="5">还没有记录，点上方「记一笔每日单子」开始吧 🐰</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 每月汇总 -->
+    <section class="summary card">
+      <div class="section-head"><h2>每月汇总</h2></div>
+      <div id="summaryBody" class="summary-list">
+        <div class="summary-empty">暂无汇总数据</div>
+      </div>
+    </section>
+
+    <footer class="foot">数据存本机 · 可开启 GitHub 同步多人共享 · 可安装到手机主屏</footer>
+  </div>
+
+  <!-- ===== 记单子 弹窗 ===== -->
+  <div class="modal-mask" id="addMask" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>记一笔单子</h3>
+        <button class="icon-btn" data-close="addMask">✕</button>
+      </div>
+      <form id="addForm" class="modal-body">
+        <label>日期
+          <input type="date" id="fDate" required />
+        </label>
+        <label>类型
+          <select id="fType" required></select>
+        </label>
+        <label>价格（元）
+          <input type="number" id="fPrice" min="0" step="0.01" placeholder="0.00" inputmode="decimal" />
+        </label>
+        <label>时长
+          <div class="duration-row">
+            <input type="number" id="fDuration" min="0" step="0.1" placeholder="0" inputmode="decimal" />
+            <select id="fDurationUnit"><option value="秒">秒</option><option value="分钟">分钟</option></select>
+          </div>
+        </label>
+        <label class="check toggle-check">
+          <span class="toggle-switch" id="settledSwitch"><span class="toggle-knob"></span></span>
+          <span class="toggle-label">结账</span>
+          <span class="toggle-text" id="settledText">未结</span>
+        </label>
+        <label>备注
+          <input type="text" id="fNote" placeholder="选填" maxlength="120" />
+        </label>
+        <div class="modal-foot">
+          <button type="button" class="btn ghost" data-close="addMask">取消</button>
+          <button type="submit" class="btn primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== 详情 弹窗 ===== -->
+  <div class="modal-mask" id="detailMask" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>单子详情</h3>
+        <button class="icon-btn" data-close="detailMask">✕</button>
+      </div>
+      <div id="detailBody" class="modal-body detail"></div>
+      <div class="modal-foot">
+        <button class="btn danger" id="detailDelete">删除</button>
+        <button class="btn primary" id="detailToggle">切换结账</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 设置 弹窗 ===== -->
+  <div class="modal-mask" id="settingsMask" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>设置</h3>
+        <button class="icon-btn" data-close="settingsMask">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>应用名称
+          <input type="text" id="setName" maxlength="20" />
+        </label>
+        <button class="btn primary block" id="saveName">保存名称</button>
+
+        <h4 class="sub">单子类型</h4>
+        <div id="typeList" class="type-list"></div>
+        <div class="type-add">
+          <input type="text" id="newTypeName" placeholder="新增类型，如 直播" maxlength="10" />
+          <input type="color" id="newTypeColor" value="#ffb6c8" />
+          <button class="btn primary" id="addType">添加</button>
+        </div>
+        <p class="hint">删除的类型仅在前台隐藏，历史账单仍保留。</p>
+
+        <h4 class="sub">GitHub 多人同步</h4>
+        <p class="hint">把账本同步到你的 GitHub 仓库，多人/多设备共享同一本账。需一个仅限该仓库的 Fine-grained Token（Contents 读写）。</p>
+        <label>GitHub Token
+          <input type="password" id="syncToken" placeholder="github_pat_xxx" autocomplete="off" />
+        </label>
+        <label>仓库（owner/repo）
+          <input type="text" id="syncRepo" placeholder="wangfenfen/jizhang" />
+        </label>
+        <label>分支
+          <input type="text" id="syncBranch" placeholder="main" />
+        </label>
+        <div class="sync-actions">
+          <button class="btn primary" id="saveSync">保存并连接</button>
+          <button class="btn ghost" id="syncNow">拉取</button>
+          <button class="btn ghost" id="syncPush">推送</button>
+        </div>
+        <div id="syncStatus" class="sync-status off">未配置</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+<script>
+'use strict';
+/* ===== 强制注销旧 Service Worker + 清缓存（根治旧版裸页面缓存） ===== */
+(function(){
+  try {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); });
+    if ('caches' in window) caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); });
+  } catch(e){}
+})();
+
+/* ===================== 本地账本 Store ===================== */
+const Store = (function(){
+  const KEY = 'wfjz_ledger_v1';
+  function uid(){ if(crypto.randomUUID) return crypto.randomUUID(); return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+  function nowISO(){ return new Date().toISOString(); }
+  function defaultLedger(){
+    return {
+      version:1, updated_at:nowISO(),
+      settings:{ app_name:'王粉粉接单记账', settings_updated_at:nowISO() },
+      types:[
+        {id:1,name:'信息流',color:'#ff9ec3',active:1,updated_at:nowISO()},
+        {id:2,name:'口播',color:'#a0e7e5',active:1,updated_at:nowISO()},
+        {id:3,name:'vlog',color:'#b4a7f5',active:1,updated_at:nowISO()}
+      ],
+      records:[]
+    };
+  }
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(raw){ const d = JSON.parse(raw); if(d && Array.isArray(d.types) && Array.isArray(d.records) && d.settings) return d; }
+    }catch(e){}
+    const d = defaultLedger(); save(d); return d;
+  }
+  function save(d){ d.updated_at = nowISO(); localStorage.setItem(KEY, JSON.stringify(d)); return d; }
+  function newer(a,b){ const ta=a&&a.updated_at?new Date(a.updated_at).getTime():0; const tb=b&&b.updated_at?new Date(b.updated_at).getTime():0; return tb>ta?b:a; }
+  function mergeById(local,remote){
+    const map=new Map();
+    for(const x of (local||[])) map.set(x.id,x);
+    for(const x of (remote||[])){ const l=map.get(x.id); if(!l) map.set(x.id,x); else map.set(x.id,newer(l,x)); }
+    return [...map.values()];
+  }
+  function merge(local,remote){
+    if(!remote) return local;
+    return {
+      version:1, updated_at:nowISO(),
+      settings: newer(
+        {app_name:local.settings.app_name, updated_at:local.settings.settings_updated_at},
+        {app_name:remote.settings.app_name, updated_at:remote.settings.settings_updated_at}
+      ),
+      types: mergeById(local.types, remote.types),
+      records: mergeById(local.records, remote.records)
+    };
+  }
+  let onChange=null;
+  function setOnChange(fn){ onChange=fn; }
+  function commit(d){ save(d); if(onChange) onChange(d); return d; }
+  function get(){ return load(); }
+  function addRecord(rec){
+    const d=load(); const t=nowISO();
+    const row={ id:uid(), order_date:rec.order_date, type_id:rec.type_id==null?null:rec.type_id,
+      price:Number(rec.price)||0, duration:rec.duration||'', note:rec.note||'', settled:!!rec.settled,
+      deleted:0, created_at:t, updated_at:t };
+    d.records.push(row); return commit(d).records.slice(-1)[0];
+  }
+  function updateRecord(id,patch){ const d=load(); const r=d.records.find(x=>x.id===id); if(!r) return null; Object.assign(r,patch,{updated_at:nowISO()}); return commit(d); }
+  function deleteRecord(id){ const d=load(); const r=d.records.find(x=>x.id===id); if(!r) return null; r.deleted=1; r.updated_at=nowISO(); return commit(d); }
+  function setName(name){ const d=load(); d.settings.app_name=name; d.settings.settings_updated_at=nowISO(); return commit(d); }
+  function addType(name,color){ const d=load(); const id=(d.types.reduce((m,t)=>Math.max(m,t.id),0))+1; d.types.push({id,name,color:color||'#ffb6c8',active:1,updated_at:nowISO()}); return commit(d); }
+  function deleteType(id){ const d=load(); const t=d.types.find(x=>x.id===id); if(t){ t.active=0; t.updated_at=nowISO(); } return commit(d); }
+  function restoreType(id){ const d=load(); const t=d.types.find(x=>x.id===id); if(t){ t.active=1; t.updated_at=nowISO(); } return commit(d); }
+  function replace(d){ return commit(d); }
+  return { load,save,get,merge,setOnChange,addRecord,updateRecord,deleteRecord,setName,addType,deleteType,restoreType,replace };
+})();
+
+/* ===================== GitHub 同步 Sync ===================== */
+const Sync = (function(){
+  const API='https://api.github.com', PATH='data/ledger.json', CFG_KEY='wfjz_sync_cfg', STATUS_KEY='wfjz_sync_status';
+  let cfg=loadCfg(), timer=null, pushTimer=null;
+  function loadCfg(){ try{ return JSON.parse(localStorage.getItem(CFG_KEY)||'null'); }catch(e){ return null; } }
+  function saveCfg(c){ localStorage.setItem(CFG_KEY, JSON.stringify(c)); cfg=c; }
+  function isConfigured(){ return !!(cfg && cfg.token && cfg.repo); }
+  function getCfg(){ return cfg; }
+  function setStatus(s){ localStorage.setItem(STATUS_KEY, JSON.stringify(s)); if(typeof Sync._onStatus==='function') Sync._onStatus(s); }
+  function headers(){ return { Authorization:'Bearer '+cfg.token, Accept:'application/vnd.github+json' }; }
+  function b64encode(str){ return btoa(unescape(encodeURIComponent(str))); }
+  function b64decode(b64){ return decodeURIComponent(escape(atob(b64))); }
+  async function getRemote(){
+    const url=API+'/repos/'+cfg.repo+'/contents/'+PATH+'?ref='+encodeURIComponent(cfg.branch||'main');
+    const r=await fetch(url,{headers:headers()});
+    if(r.status===404) return null;
+    if(r.status===401) throw new Error('Token 无效或无权限（401）');
+    if(r.status===403) throw new Error('无权限或被限流（403），检查 Token 范围');
+    if(!r.ok) throw new Error('拉取失败 HTTP '+r.status);
+    const j=await r.json(); return { sha:j.sha, content:JSON.parse(b64decode(j.content)) };
+  }
+  async function putRemote(content,sha){
+    const url=API+'/repos/'+cfg.repo+'/contents/'+PATH;
+    const body={ message:'记账同步 '+new Date().toISOString(), content:b64encode(JSON.stringify(content)), branch:cfg.branch||'main' };
+    if(sha) body.sha=sha;
+    const r=await fetch(url,{method:'PUT',headers:Object.assign(headers(),{'Content-Type':'application/json'}),body:JSON.stringify(body)});
+    if(!r.ok) throw new Error('推送失败 HTTP '+r.status);
+    const j=await r.json(); return j.content.sha;
+  }
+  async function pull(){
+    if(!isConfigured()) return false;
+    setStatus({state:'syncing',text:'同步中…'});
+    try{
+      const remote=await getRemote(); const local=Store.get();
+      if(remote){ const merged=Store.merge(local,remote.content); Store.replace(merged); }
+      setStatus({state:'ok',text:'已同步 · '+new Date().toLocaleTimeString('zh-CN')}); return true;
+    }catch(e){ setStatus({state:'error',text:'同步失败：'+e.message}); return false; }
+  }
+  async function push(){
+    if(!isConfigured()) return false;
+    setStatus({state:'syncing',text:'保存中…'});
+    for(let attempt=0;attempt<3;attempt++){
+      try{
+        const remote=await getRemote(); const local=Store.get();
+        const merged=remote?Store.merge(local,remote.content):local; Store.replace(merged);
+        await putRemote(merged,remote?remote.sha:null);
+        setStatus({state:'ok',text:'已同步 · '+new Date().toLocaleTimeString('zh-CN')}); return true;
+      }catch(e){
+        if(String(e.message).indexOf('409')>=0) continue;
+        setStatus({state:'error',text:'同步失败：'+e.message}); return false;
+      }
+    }
+    setStatus({state:'error',text:'同步冲突，重试失败，请稍后再试'}); return false;
+  }
+  function schedulePush(){ if(!isConfigured()) return; clearTimeout(pushTimer); pushTimer=setTimeout(push,1200); }
+  function startPolling(sec){ stopPolling(); if(!isConfigured()) return; timer=setInterval(pull,sec*1000); pull(); }
+  function stopPolling(){ if(timer){ clearInterval(timer); timer=null; } }
+  function configure(c){ saveCfg(c); if(isConfigured()) startPolling(); else { stopPolling(); setStatus({state:'off',text:'未配置同步'}); } }
+  function onStatus(fn){ Sync._onStatus=fn; }
+  return { isConfigured,getCfg,configure,pull,push,schedulePush,startPolling,stopPolling,setStatus,onStatus };
+})();
+
+/* ===================== 界面逻辑 App ===================== */
+const $=(s)=>document.querySelector(s);
+const state={ app_name:'王粉粉接单记账', types:[], records:[], currentMonth:'' };
+const WEEK=['周日','周一','周二','周三','周四','周五','周六'];
+function todayYMD(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmtDate(ymd){ if(!ymd) return ''; const d=new Date(ymd+'T00:00:00'); const y=String(d.getFullYear()).slice(-2); return y+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function money(n){ n=Number(n)||0; let s=n.toFixed(2); if(s.indexOf('.')>=0){ s=s.replace(/0+$/,'').replace(/\.$/,''); } return s.replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(t._t); t._t=setTimeout(()=>t.hidden=true,1800); }
+
+function applyLedger(d){
+  state.app_name=d.settings.app_name; state.types=d.types;
+  document.title=d.settings.app_name; $('#appTitle').textContent=d.settings.app_name;
+  buildMonthFilter(); renderStats(); buildTypeSelect(); renderSummary(); renderRecords();
+}
+function buildMonthFilter(){
+  const d=Store.get();
+  const months=[...new Set(d.records.filter(r=>!r.deleted).map(r=>(r.order_date||'').slice(0,7)))].sort().reverse();
+  const sel=$('#monthSel'); const cur=sel.value;
+  sel.innerHTML='<option value="">全部</option>'+months.map(m=>'<option value="'+m+'">'+m+'</option>').join('');
+  if(cur && months.indexOf(cur)>=0) sel.value=cur; else { sel.value=''; state.currentMonth=''; }
+}
+function recordsView(){
+  const d=Store.get(); let list=d.records.filter(r=>!r.deleted);
+  if(state.currentMonth) list=list.filter(r=>(r.order_date||'').slice(0,7)===state.currentMonth);
+  return list.sort((a,b)=>(b.order_date||'').localeCompare(a.order_date||'')||(b.created_at||'').localeCompare(a.created_at||''));
+}
+function renderStats(){
+  const list=recordsView();
+  const total=list.reduce((s,r)=>s+(Number(r.price)||0),0);
+  const unset=list.filter(r=>!r.settled).reduce((s,r)=>s+(Number(r.price)||0),0);
+  $('#statTotal').textContent=money(total); $('#statUnsettled').textContent=money(unset); $('#statCount').textContent=list.length;
+}
+function buildTypeSelect(){
+  const sel=$('#fType'); const active=state.types.filter(t=>t.active!==0);
+  sel.innerHTML=active.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');
+}
+function typeOf(id){ return state.types.find(t=>t.id===id)||null; }
+function renderRecords(){
+  const tb=$('#recBody'); const list=recordsView();
+  if(!list.length){ tb.innerHTML='<tr class="empty"><td colspan="5">还没有记录，点上方「记一笔每日单子」开始吧 🐰</td></tr>'; return; }
+  tb.innerHTML=list.map(r=>{
+    const t=typeOf(r.type_id); const color=t?t.color:'#ccc'; const tname=t?t.name:'未分类';
+    const settle=r.settled?'<span class="settle-badge settle-yes">已结</span>':'<span class="settle-badge settle-no">未结</span>';
+    return '<tr data-id="'+r.id+'">'
+      +'<td>'+fmtDate(r.order_date)+'</td>'
+      +'<td><span class="type-badge" style="background:'+color+'">'+esc(tname)+'</span></td>'
+      +'<td class="price-cell">'+money(r.price)+'</td>'
+      +'<td>'+settle+'</td>'
+      +'<td><button class="detail-btn" data-detail="'+r.id+'">详情</button></td>'
+    +'</tr>';
+  }).join('');
+}
+function renderSummary(){
+  const d=Store.get(); const list=d.records.filter(r=>!r.deleted); const byMonth={};
+  for(const r of list){ const m=(r.order_date||'').slice(0,7); if(!m) continue; if(!byMonth[m]) byMonth[m]={count:0,total:0,settled:0}; byMonth[m].count++; byMonth[m].total+=Number(r.price)||0; if(r.settled) byMonth[m].settled+=Number(r.price)||0; }
+  const months=Object.keys(byMonth).sort().reverse(); const body=$('#summaryBody');
+  if(!months.length){ body.innerHTML='<div class="summary-empty">暂无汇总数据</div>'; return; }
+  body.innerHTML=months.map(m=>'<div class="summary-row"><div class="m">'+m+'</div><div class="nums">共 '+byMonth[m].count+' 单，'+money(byMonth[m].total)+' 元</div></div>').join('');
+}
+
+function isSettledOn(){ return $('#settledSwitch').classList.contains('on'); }
+function setSettled(on){
+  const sw=$('#settledSwitch'); const txt=$('#settledText');
+  sw.classList.toggle('on', on); txt.classList.toggle('on', on);
+  txt.textContent=on?'已结':'未结';
+}
+$('#settledSwitch').addEventListener('click',()=>setSettled(!isSettledOn()));
+function openAdd(){ $('#fDate').value=todayYMD(); buildTypeSelect(); setSettled(false); showMask('addMask'); }
+$('#openAdd').addEventListener('click', openAdd);
+$('#addForm').addEventListener('submit',(e)=>{
+  e.preventDefault();
+  const durVal=$('#fDuration').value.trim();
+  const durUnit=$('#fDurationUnit').value;
+  const duration=durVal?durVal+durUnit:'';
+  const payload={ order_date:$('#fDate').value, type_id:$('#fType').value?Number($('#fType').value):null,
+    price:$('#fPrice').value, duration:duration, note:$('#fNote').value.trim(), settled:isSettledOn() };
+  if(!payload.order_date){ toast('请选择日期'); return; }
+  Store.addRecord(payload); Sync.schedulePush(); hideMask('addMask'); $('#addForm').reset(); setSettled(false); toast('已记下 🐰');
+});
+
+let detailId=null;
+document.addEventListener('click',(e)=>{ const b=e.target.closest('[data-detail]'); if(b) openDetail(b.dataset.detail); });
+function openDetail(id){
+  const d=Store.get(); const rec=d.records.find(x=>x.id===id); if(!rec) return; detailId=id;
+  const t=typeOf(rec.type_id);
+  const rows=[['日期',fmtDate(rec.order_date)],['类型',t?t.name:'未分类'],['价格',money(rec.price)],['时长',rec.duration||'—'],['结账',rec.settled?'已结账':'未结账'],['备注',rec.note||'—'],['记录于',new Date(rec.created_at).toLocaleString('zh-CN')]];
+  $('#detailBody').innerHTML=rows.map(([k,v])=>'<div class="d-row"><span class="k">'+k+'</span><span class="v">'+esc(v)+'</span></div>').join('');
+  $('#detailToggle').textContent=rec.settled?'标记为未结':'标记为已结'; showMask('detailMask');
+}
+$('#detailToggle').addEventListener('click',()=>{ const rec=Store.get().records.find(x=>x.id===detailId); if(!rec) return; Store.updateRecord(detailId,{settled:!rec.settled}); Sync.schedulePush(); hideMask('detailMask'); toast('已更新'); });
+$('#detailDelete').addEventListener('click',()=>{ if(!confirm('确定删除这笔记录？')) return; Store.deleteRecord(detailId); Sync.schedulePush(); hideMask('detailMask'); toast('已删除'); });
+
+$('#openSettings').addEventListener('click',()=>{ $('#setName').value=state.app_name; renderTypeList(); renderSyncCfg(); showMask('settingsMask'); });
+$('#saveName').addEventListener('click',()=>{ const name=$('#setName').value.trim(); if(!name){ toast('名称不能为空'); return; } Store.setName(name); Sync.schedulePush(); toast('名称已保存'); });
+function renderTypeList(){
+  const list=$('#typeList');
+  list.innerHTML=state.types.map(t=>'<div class="type-item"><span class="dot" style="background:'+t.color+'"></span><span class="nm">'+esc(t.name)+'</span>'+(t.active===0?'<button data-restore="'+t.id+'">恢复</button>':'<button data-del="'+t.id+'">删除</button>')+'</div>').join('')||'<div class="hint">还没有类型</div>';
+}
+$('#typeList').addEventListener('click',(e)=>{ const del=e.target.closest('[data-del]'); const res=e.target.closest('[data-restore]'); if(del){ Store.deleteType(Number(del.dataset.del)); Sync.schedulePush(); renderTypeList(); toast('已隐藏'); } if(res){ Store.restoreType(Number(res.dataset.restore)); Sync.schedulePush(); renderTypeList(); } });
+$('#addType').addEventListener('click',()=>{ const name=$('#newTypeName').value.trim(); if(!name){ toast('输入类型名称'); return; } Store.addType(name,$('#newTypeColor').value); Sync.schedulePush(); $('#newTypeName').value=''; renderTypeList(); toast('已添加'); });
+
+function renderSyncCfg(){
+  const c=Sync.getCfg()||{};
+  $('#syncToken').value=c.token||''; $('#syncRepo').value=c.repo||''; $('#syncBranch').value=c.branch||'main';
+  const s=JSON.parse(localStorage.getItem('wfjz_sync_status')||'null');
+  $('#syncStatus').textContent=s?s.text:(Sync.isConfigured()?'已配置':'未配置');
+  $('#syncStatus').className='sync-status '+(s?s.state:'off');
+}
+$('#saveSync').addEventListener('click',()=>{ const c={token:$('#syncToken').value.trim(),repo:$('#syncRepo').value.trim(),branch:$('#syncBranch').value.trim()||'main'}; if(!c.token||!c.repo){ toast('Token 和仓库名必填'); return; } Sync.configure(c); toast('同步已配置，正在连接…'); Sync.pull(); });
+$('#syncNow').addEventListener('click',()=>{ Sync.pull(); });
+$('#syncPush').addEventListener('click',()=>{ Sync.push(); });
+
+$('#monthSel').addEventListener('change',(e)=>{ state.currentMonth=e.target.value; renderStats(); renderRecords(); });
+
+function showMask(id){ $('#'+id).hidden=false; }
+function hideMask(id){ $('#'+id).hidden=true; }
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hideMask(b.dataset.close)));
+document.querySelectorAll('.modal-mask').forEach(m=>m.addEventListener('click',(e)=>{ if(e.target===m) m.hidden=true; }));
+
+Sync.onStatus((s)=>{ const dot=$('#syncDot'); if(dot) dot.className='sync-dot '+s.state; const st=$('#syncStatus'); if(st){ st.textContent=s.text; st.className='sync-status '+s.state; } });
+
+$('#heroDate').textContent='今天 '+fmtDate(todayYMD());
+Store.setOnChange((d)=>applyLedger(d));
+applyLedger(Store.get());
+if(Sync.isConfigured()) Sync.startPolling(30);
+else Sync.setStatus({state:'off',text:'未配置同步（仅本机保存）'});
+</script>
+</body>
+</html>
